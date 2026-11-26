@@ -6,6 +6,8 @@ import com.healthdekho.repository.*;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,7 @@ import java.util.regex.Pattern;
 @Service
 public class RecommendationService {
     private static final Pattern CODE = Pattern.compile("([A-Z0-9][A-Z0-9-]{1,30})");
+    private static final Logger logger = LoggerFactory.getLogger(RecommendationService.class);
     private final InsuranceProductRepository products;
     private final CustomerPolicyRepository policies;
     private final PolicyRecommendationRepository recommendations;
@@ -42,7 +45,6 @@ public class RecommendationService {
         var result = new ArrayList<RecommendationView>();
         for (var product : candidates) {
             var generated = details.get(product.getProductCode());
-            if (generated == null && !details.isEmpty()) continue;
             if (generated == null) generated = fallback(product, age, request);
             var saved = recommendations.save(new PolicyRecommendation(customer, product, generated[0], generated[1]));
             result.add(new RecommendationView(product.getProductCode(), product.getPolicyName(), product.getPolicyType(), product.getPolicyTerm(), product.getSumInsured(), product.getPremiumFrequency(), product.getPremiumAmount(), saved.getRecommendationReason(), saved.getSuitability(), saved.getGeneratedAt()));
@@ -67,7 +69,8 @@ public class RecommendationService {
                 }
             }
             return parsed;
-        } catch (Exception ignored) {
+        } catch (RuntimeException exception) {
+            logger.warn("AI recommendation generation failed; using eligibility-based recommendations", exception);
             return Map.of();
         }
     }
