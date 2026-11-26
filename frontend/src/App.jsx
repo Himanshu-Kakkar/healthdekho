@@ -191,7 +191,7 @@ function App() {
                                                                    if (id === 'policies' && query) runSearch('');
                                                                }}><Icon
                 size={19}/><span>{label}</span>{id === 'payments' && upcoming.length > 0 &&
-                <i className="nav-count">{upcoming.length}</i>}</button>)}</nav>
+                <i className="nav-indicator" aria-hidden="true"/>}</button>)}</nav>
             <div className="sidebar-help">
                 <div className="help-icon"><CircleHelp size={18}/></div>
                 <b>Need a hand?</b><span>We're here for you, every step of the way.</span><a

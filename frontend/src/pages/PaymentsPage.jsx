@@ -4,6 +4,8 @@ import {Empty, PageTitle, Status} from '../components/common/UI';
 import {date, money} from '../utils/formatters';
 
 export default function PaymentsPage({payments, upcoming, dueTotal, markPaid, setPage}) {
+    const schedulePayments = payments.filter(p => p.paymentStatus === 'PAID' || p.id === upcoming[0]?.id);
+
     return <>
         <PageTitle eyebrow="KEEPING THINGS ON TRACK" title="Premiums & payments"
                    subtitle="Your upcoming installments and payment history, all together."/>
@@ -23,10 +25,10 @@ export default function PaymentsPage({payments, upcoming, dueTotal, markPaid, se
             <div className="table-toolbar">
                 <div><h3>Installment schedule</h3><span>Payments for your registered policies</span></div>
             </div>
-            {payments.length ? <div className="table-wrap">
+            {schedulePayments.length ? <div className="table-wrap">
                 <table>
                     <thead><tr><th>POLICY</th><th>INSTALLMENT</th><th>DUE DATE</th><th>AMOUNT</th><th>STATUS</th><th/></tr></thead>
-                    <tbody>{payments.map(p => <tr key={p.id}>
+                    <tbody>{schedulePayments.map(p => <tr key={p.id}>
                         <td><b>{p.policyIdentifier}</b></td><td>#{p.installmentNumber}</td><td>{date(p.dueDate)}</td>
                         <td className="amount">{money(p.premiumAmount)}</td><td><Status status={p.paymentStatus}/></td>
                         <td>{p.paymentStatus === 'PENDING' &&

@@ -137,6 +137,15 @@ button:disabled {
     font-style: normal
 }
 
+.nav-indicator {
+    margin-left: auto;
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: #d94b4b
+}
+
 .sidebar-help {
     margin: 30px 5px 0;
     background: #f7f8f5;
