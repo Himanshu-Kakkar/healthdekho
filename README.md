@@ -7,19 +7,15 @@ A full stack Java 21, Spring Boot 3.5.7, Spring Data JPA, PostgreSQL, Spring AI,
 - Java 21 and Maven 3.9+
 - Node.js 20+ and npm
 - PostgreSQL 16+, or Docker Compose
-- Optional: an OpenAI API key for model-generated explanations
+- AWS Bedrock credentials for model-generated recommendation explanations
 
 ## Start PostgreSQL
 
-From the project root, run `docker compose up -d`. Docker is not required if PostgreSQL is installed locally; create database `healthdekho` and use the default credentials below, or override them with environment variables.
+From the project root, run `docker compose up -d`. Docker is not required if PostgreSQL is installed locally; create database `healthdekho`. Copy `.env.example` to `.env` and set `spring.datasource.url`, `spring.datasource.username`, and `spring.datasource.password` to match your database.
 
-| Setting | Default |
-|---|---|
-| Database URL | `jdbc:postgresql://localhost:5432/healthdekho` |
-| Database username | `healthdekho` |
-| Database password | `healthdekho` |
+The compose file's local database credentials are `healthdekho` / `healthdekho`; set `spring.datasource.username` and `spring.datasource.password` in `.env` when using the included PostgreSQL container.
 
-The backend creates the tables with Hibernate and seeds six active products plus a demo customer on first startup. Hibernate uses `ddl-auto=update` for local development.
+The backend seeds six active products plus a demo customer on startup. Hibernate validates the schema by default and does not create or alter tables. For a fresh local database only, set `spring.jpa.hibernate.ddl-auto=update` in `.env`; production deployments should use reviewed schema migrations and keep validation enabled.
 
 If PostgreSQL reports `FATAL: role "healthdekho" does not exist`, create the app login from pgAdmin. Connect the Query Tool to the `healthdekho` database using your PostgreSQL administrator account and run this once:
 
@@ -29,7 +25,7 @@ GRANT ALL PRIVILEGES ON DATABASE healthdekho TO healthdekho;
 GRANT USAGE, CREATE ON SCHEMA public TO healthdekho;
 ```
 
-The app role and password above match the backend defaults. If you use a different database name, update the `GRANT ... ON DATABASE` target and `DATABASE_URL`.
+Set `spring.datasource.username` and `spring.datasource.password` in `.env` to the app role credentials. If you use a different database name, update the `GRANT ... ON DATABASE` target and `spring.datasource.url`.
 
 ## Start the backend
 
@@ -40,23 +36,16 @@ mvn spring-boot:run
 
 The REST API runs on `http://localhost:8080`. Demo login: `demo` / `HealthDekho123!`.
 
-By default, Spring AI connects to Ollama at `http://localhost:11434/v1` and uses `qwen3.5:2b`. Install and start Ollama, then pull the model once:
+Recommendations use AWS Bedrock Converse. Copy the supplied properties template and enter your database and AWS credentials:
 
 ```sh
-ollama pull qwen3.5:2b
+cp -n .env.example .env
+# Edit .env and set spring.datasource.* and spring.ai.bedrock.aws.* values.
 ```
 
-The recommendation code uses Spring AI's `ChatClient` through the OpenAI-compatible endpoint, so the same application code can use Ollama or OpenAI. Ollama does not require an API key; the default `ollama` value is just the compatibility client's placeholder. For OpenAI, set its key, base URL, and model before starting the backend:
+Spring Boot imports the repository-root `.env` when launched from either the project root or `backend` directory. The file uses canonical Spring property names so database and Bedrock settings bind correctly. The file is ignored by Git. In production, inject these values through the deployment platform's secret manager instead of storing a `.env` file. AWS credentials need Bedrock model invocation permissions in the configured region; an IAM role is preferable to long-lived access keys where available.
 
-```sh
-export OPENAI_API_KEY=your-key
-export OPENAI_BASE_URL=https://api.openai.com
-export OPENAI_MODEL=gpt-4o-mini
-```
-
-Optional backend settings: `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL`, and `AI_ENABLED` (defaults to enabled). To use Ollama running on another machine, set `OPENAI_BASE_URL` to that machine's Ollama OpenAI-compatible `/v1` URL.
-
-The database must already exist. On startup, Hibernate's `ddl-auto: update` creates missing tables and updates the local development schema without dropping existing tables or rows. The default database name is `healthdekho`; if your pgAdmin database has a different exact name, set `DATABASE_URL` accordingly, for example `jdbc:postgresql://localhost:5432/your_database_name`. Database credentials can be set with `DATABASE_USERNAME` and `DATABASE_PASSWORD`.
+Configure `spring.ai.bedrock.converse.chat.options.model` to a chat model enabled for your AWS account and region. For HTTPS production deployments, set `server.servlet.session.cookie.secure=true`; it is false in the local HTTP template. `app.ai.embedding-model` is reserved for a future embedding feature; the current application does not call an embedding model. Production schema handling defaults to Hibernate validation (`spring.jpa.hibernate.ddl-auto=validate`); apply database schema migrations before deploying.
 
 ## Start the frontend
 
