@@ -15,7 +15,9 @@ From the project root, run `docker compose up -d`. Docker is not required if Pos
 
 The compose file's local database credentials are `healthdekho` / `healthdekho`; set `spring.datasource.username` and `spring.datasource.password` in `.env` when using the included PostgreSQL container.
 
-The backend seeds six active products plus a demo customer on startup. Hibernate validates the schema by default and does not create or alter tables. For a fresh local database only, set `spring.jpa.hibernate.ddl-auto=update` in `.env`; production deployments should use reviewed schema migrations and keep validation enabled.
+On startup the backend applies the idempotent PostgreSQL scripts in `backend/src/main/resources/schema.sql` and `data.sql`, then Hibernate validates the mappings. The supplied data script adds five customers, four products, sample policies, installments, payment records, and recommendation/claim history. Existing records are preserved by the script's conflict handling. Use a fresh database for a first local setup; the previous Hibernate-generated local tables used a different layout and need a migration before they can be reused.
+
+The supplied AWS customer schema has no login fields. The application therefore stores sign-in names and password hashes in the additional `customer_credentials` table created by `schema.sql`, leaving the supplied business tables intact. Imported customers do not have passwords in `data.sql`; use **Create an account** with the customer's imported email to set a password before signing in. New sign-ups use their email address as their sign-in name.
 
 If PostgreSQL reports `FATAL: role "healthdekho" does not exist`, create the app login from pgAdmin. Connect the Query Tool to the `healthdekho` database using your PostgreSQL administrator account and run this once:
 
@@ -34,7 +36,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-The REST API runs on `http://localhost:8080`. Demo login: `demo` / `HealthDekho123!`.
+The REST API runs on `http://localhost:8080`. To sign in as one of the imported customers, first set a password through **Create an account** using that customer's email.
 
 Recommendations use AWS Bedrock Converse. Copy the supplied properties template and enter your database and AWS credentials:
 
@@ -67,12 +69,14 @@ Open `http://localhost:5173`. Axios sends the session cookie to the backend. Set
 - Spring AI recommendations saved in PostgreSQL and constrained to eligible active database products
 - Policy registration with customer details, age eligibility, duplicate prevention, maturity date, total premium, and installment schedule
 - Customer policy search and premium schedule/payment history
-- Local demo data and responsive React interface
+- SQL-managed local sample data and responsive React interface
 
 ## Project layout
 
 ```text
-backend/   Spring Boot MVC application, entities, repositories, services, controllers
-frontend/  React + Vite application and Axios API client
+backend/src/main/resources/schema.sql   PostgreSQL schema used locally and for deployment
+backend/src/main/resources/data.sql     Idempotent sample data
+backend/                                Spring Boot MVC application
+frontend/                               React + Vite application and Axios API client
 docker-compose.yml
 ```

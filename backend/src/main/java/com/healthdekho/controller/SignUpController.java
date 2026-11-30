@@ -1,7 +1,9 @@
 package com.healthdekho.controller;
 
 import com.healthdekho.model.Customer;
+import com.healthdekho.model.CustomerCredential;
 import com.healthdekho.repository.CustomerRepository;
+import com.healthdekho.repository.CustomerCredentialRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -11,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -20,10 +23,12 @@ import java.util.Map;
 @RequestMapping("/api/auth")
 public class SignUpController {
     private final CustomerRepository customers;
+    private final CustomerCredentialRepository credentials;
     private final PasswordEncoder passwordEncoder;
 
-    public SignUpController(CustomerRepository customers, PasswordEncoder passwordEncoder) {
+    public SignUpController(CustomerRepository customers, CustomerCredentialRepository credentials, PasswordEncoder passwordEncoder) {
         this.customers = customers;
+        this.credentials = credentials;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -31,7 +36,7 @@ public class SignUpController {
     public SignUpForm signUpForm() {
         return new SignUpForm(List.of(
                 new SignUpField("name", "Full name", "text"),
-                new SignUpField("username", "Username", "text"),
+                new SignUpField("username", "Email address", "email"),
                 new SignUpField("password", "Password", "password"),
                 new SignUpField("phone", "Phone number", "tel"),
                 new SignUpField("dateOfBirth", "Date of birth", "date")
@@ -39,6 +44,7 @@ public class SignUpController {
     }
 
     @PostMapping("/signup")
+    @Transactional
     public ResponseEntity<Map<String, String>> signUp(@RequestBody SignUpRequest request) {
         if (request.username() == null || request.username().isBlank()
                 || request.password() == null || request.password().isBlank()
@@ -49,18 +55,13 @@ public class SignUpController {
         }
 
         String username = request.username().trim();
-        if (customers.findByUsername(username).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Username is already registered");
+        if (credentials.existsByUsernameIgnoreCase(username)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This email already has sign-in credentials");
         }
 
-        Customer customer = new Customer(
-                username,
-                passwordEncoder.encode(request.password()),
-                request.name().trim(),
-                request.phone().trim(),
-                request.dateOfBirth()
-        );
-        customers.saveAndFlush(customer);
+        Customer customer = customers.findByEmailIgnoreCase(username).orElseGet(() -> customers.saveAndFlush(
+                new Customer(request.name().trim(), request.dateOfBirth(), username, request.phone().trim(), null)));
+        credentials.save(new CustomerCredential(customer, username, passwordEncoder.encode(request.password())));
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("message", "Account created successfully"));

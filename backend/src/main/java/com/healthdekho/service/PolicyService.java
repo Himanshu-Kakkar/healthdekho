@@ -88,11 +88,11 @@ public class PolicyService {
     }
 
     private static int installmentsPerYear(String frequency) {
-        return switch (frequency.toLowerCase(Locale.ROOT)) {
-            case "monthly" -> 12;
-            case "quarterly" -> 4;
-            case "half-yearly", "half yearly" -> 2;
-            case "yearly" -> 1;
+        return switch (frequency.toUpperCase(Locale.ROOT)) {
+            case "MONTHLY" -> 12;
+            case "QUARTERLY" -> 4;
+            case "HALF_YEARLY", "HALF-YEARLY", "HALF YEARLY" -> 2;
+            case "YEARLY" -> 1;
             default -> throw new IllegalStateException("Unsupported Premium Frequency: " + frequency);
         };
     }
@@ -103,7 +103,7 @@ public class PolicyService {
 
     public static PolicyView policyView(CustomerPolicy p) {
         var product = p.getProduct();
-        return new PolicyView(p.getPolicyIdentifier(), product.getPolicyName(), product.getPolicyType(), product.getPolicyTerm(), p.getPolicyStartDate(), p.getPolicyMaturityDate(), product.getPremiumFrequency(), product.getPremiumAmount(), product.getSumInsured(), p.getPolicyStatus(), p.getTotalPremiumPayable());
+        return new PolicyView(p.getPolicyIdentifier(), product.getPolicyName(), product.getPolicyType(), p.getPolicyTerm(), p.getPolicyStartDate(), p.getPolicyMaturityDate(), p.getPremiumFrequency(), p.getPremiumAmount(), p.getSumInsured(), p.getPolicyStatus(), p.getTotalPremiumPayable());
     }
 
     private static InstallmentView installmentView(PremiumInstallment p) {

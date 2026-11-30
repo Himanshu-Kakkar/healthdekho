@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 public class InsuranceProduct {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "product_id")
     private Long id;
     @Column(nullable = false, unique = true)
     private String productCode;
@@ -16,17 +17,17 @@ public class InsuranceProduct {
     private String policyName;
     @Column(nullable = false)
     private String policyType;
-    @Column(nullable = false)
+    @Column(name = "policy_term_years", nullable = false)
     private int policyTerm;
-    @Column(nullable = false)
+    @Column(name = "sum_insured", nullable = false, precision = 15, scale = 2)
     private BigDecimal sumInsured;
     @Column(nullable = false)
     private String premiumFrequency;
     @Column(nullable = false)
     private BigDecimal premiumAmount;
-    @Column(nullable = false)
+    @Column(name = "min_entry_age", nullable = false)
     private int minimumEntryAge;
-    @Column(nullable = false)
+    @Column(name = "max_entry_age", nullable = false)
     private int maximumEntryAge;
     @Column(nullable = false)
     private boolean active = true;

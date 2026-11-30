@@ -17,7 +17,7 @@ public class CustomerService {
     }
 
     public Customer current(Authentication authentication) {
-        return customers.findByUsername(authentication.getName()).orElseThrow(() -> new IllegalStateException("Signed-in customer no longer exists"));
+        return customers.findByEmailIgnoreCase(authentication.getName()).orElseThrow(() -> new IllegalStateException("Signed-in customer no longer exists"));
     }
 
     public CustomerView view(Customer customer) {

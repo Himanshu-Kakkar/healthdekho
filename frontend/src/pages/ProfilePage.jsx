@@ -19,7 +19,7 @@ export default function ProfilePage({customer, policies}) {
             <div className="panel profile-details"><h3>Personal information</h3><p>Details used to
                 personalize your account and eligibility.</p><Info label="Customer name"
                                                                    value={customer.customerName}/><Info
-                label="Username" value={customer.username}/><Info label="Date of birth"
+                label="Email address" value={customer.username}/><Info label="Date of birth"
                                                                     value={`${date(customer.dateOfBirth)} · ${customer.age} years old`}/><Info
                 label="Contact information" value={customer.contactInformation}/>
                 <div className="profile-secure"><ShieldCheck size={17}/><span>Your account is protected with secure sign-in.</span>

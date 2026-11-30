@@ -1,20 +1,20 @@
 package com.healthdekho.security;
 
-import com.healthdekho.repository.CustomerRepository;
+import com.healthdekho.repository.CustomerCredentialRepository;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.stereotype.Service;
 
 @Service
 public class CustomerUserDetailsService implements UserDetailsService {
-    private final CustomerRepository customers;
+    private final CustomerCredentialRepository credentials;
 
-    public CustomerUserDetailsService(CustomerRepository customers) {
-        this.customers = customers;
+    public CustomerUserDetailsService(CustomerCredentialRepository credentials) {
+        this.credentials = credentials;
     }
 
     @Override
     public UserDetails loadUserByUsername(String username) {
-        var customer = customers.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Customer was not found"));
-        return User.withUsername(customer.getUsername()).password(customer.getPassword()).roles("CUSTOMER").build();
+        var credential = credentials.findByUsernameIgnoreCase(username).orElseThrow(() -> new UsernameNotFoundException("Customer was not found"));
+        return User.withUsername(credential.getUsername()).password(credential.getPasswordHash()).roles("CUSTOMER").build();
     }
 }

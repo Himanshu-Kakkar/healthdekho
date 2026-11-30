@@ -46,8 +46,9 @@ public class RecommendationService {
         for (var product : candidates) {
             var generated = details.get(product.getProductCode());
             if (generated == null) generated = fallback(product, age, request);
-            var saved = recommendations.save(new PolicyRecommendation(customer, product, generated[0], generated[1]));
-            result.add(new RecommendationView(product.getProductCode(), product.getPolicyName(), product.getPolicyType(), product.getPolicyTerm(), product.getSumInsured(), product.getPremiumFrequency(), product.getPremiumAmount(), saved.getRecommendationReason(), saved.getSuitability(), saved.getGeneratedAt()));
+            var goal = request.insuranceGoalsAndPreferences();
+            var saved = recommendations.save(new PolicyRecommendation(customer, product, goal, age, generated[0], generated[1]));
+            result.add(new RecommendationView(product.getProductCode(), product.getPolicyName(), product.getPolicyType(), product.getPolicyTerm(), product.getSumInsured(), product.getPremiumFrequency(), product.getPremiumAmount(), saved.getRecommendationReason(), saved.getSuitability(), saved.getGeneratedAt() == null ? null : saved.getGeneratedAt().toInstant(java.time.ZoneOffset.UTC)));
         }
         return result;
     }
@@ -85,7 +86,7 @@ public class RecommendationService {
     public List<RecommendationView> history(Customer customer) {
         return recommendations.findByCustomerIdOrderByGeneratedAtDesc(customer.getId()).stream().map(r -> {
             var p = r.getProduct();
-            return new RecommendationView(p.getProductCode(), p.getPolicyName(), p.getPolicyType(), p.getPolicyTerm(), p.getSumInsured(), p.getPremiumFrequency(), p.getPremiumAmount(), r.getRecommendationReason(), r.getSuitability(), r.getGeneratedAt());
+            return new RecommendationView(p.getProductCode(), p.getPolicyName(), p.getPolicyType(), p.getPolicyTerm(), p.getSumInsured(), p.getPremiumFrequency(), p.getPremiumAmount(), r.getRecommendationReason(), r.getSuitability(), r.getGeneratedAt() == null ? null : r.getGeneratedAt().toInstant(java.time.ZoneOffset.UTC));
         }).toList();
     }
 }

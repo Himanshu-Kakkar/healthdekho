@@ -1,18 +1,18 @@
 import React, {useState} from 'react';
-import {BadgeCheck, CircleHelp, HeartPulse, ShieldCheck} from 'lucide-react';
+import {BadgeCheck, HeartPulse, ShieldCheck} from 'lucide-react';
 import api from '../../api';
 import {errorText, localToday} from '../../utils/formatters';
 
 const defaultSignupFields = [
     {name: 'name', label: 'Full name', type: 'text'},
-    {name: 'username', label: 'Username', type: 'text'},
+    {name: 'username', label: 'Email address', type: 'email'},
     {name: 'password', label: 'Password', type: 'password'},
     {name: 'phone', label: 'Phone number', type: 'tel'},
     {name: 'dateOfBirth', label: 'Date of birth', type: 'date'}
 ];
 
 export default function Login({onLogin}) {
-    const [username, setUsername] = useState('demo'), [password, setPassword] = useState('HealthDekho123!'), [error, setError] = useState(''), [loading, setLoading] = useState(false);
+    const [username, setUsername] = useState(''), [password, setPassword] = useState(''), [error, setError] = useState(''), [loading, setLoading] = useState(false);
     const [mode, setMode] = useState('login'), [signupFields, setSignupFields] = useState(defaultSignupFields), [signupForm, setSignupForm] = useState({
         name: '',
         username: '',
@@ -124,7 +124,7 @@ export default function Login({onLogin}) {
                         autoComplete={field.name === 'password' ? 'new-password' : field.name === 'username' ? 'username' : field.name === 'name' ? 'name' : field.name === 'phone' ? 'tel' : undefined}
                         max={field.type === 'date' ? localToday() : undefined}
                         required/></label>)}</div> : <>
-                        <label>Email or username<input value={username}
+                        <label>Email address<input type="email" value={username}
                                                        onChange={e => setUsername(e.target.value)}
                                                        autoComplete="username" required/></label><label>Password<input
                             type="password" value={password} onChange={e => setPassword(e.target.value)}
@@ -137,9 +137,7 @@ export default function Login({onLogin}) {
                 <button className="auth-switch" type="button" onClick={mode === 'signup' ? showLogin : openSignup} disabled={loading}>
                     {mode === 'signup' ? 'Already have an account? Sign in' : 'New to HealthDekho? Create an account'}
                 </button>
-                {mode === 'login' && <div className="demo-note"><span className="demo-icon"><CircleHelp size={17}/></span>
-                    <div><b>Demo account</b><br/><code>demo</code> / <code>HealthDekho123!</code></div>
-                </div>}
+                {mode === 'signup' && <div className="demo-note"><div>If your email is already in the imported customer records, enter it here to set up your sign-in.</div></div>}
             </div>
             <footer className="login-footer">© 2026 HealthDekho <span>·</span> Secure customer access</footer>
         </section>

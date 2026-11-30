@@ -10,20 +10,31 @@ import java.time.LocalDate;
 public class CustomerPolicy {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "policy_id")
     private Long id;
-    @Column(nullable = false, unique = true)
+    @Column(name = "policy_number", nullable = false, unique = true, length = 40)
     private String policyIdentifier;
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", nullable = false)
     private Customer customer;
     @ManyToOne(optional = false, fetch = FetchType.EAGER)
+    @JoinColumn(name = "product_id", nullable = false)
     private InsuranceProduct product;
-    @Column(nullable = false)
+    @Column(name = "policy_term_years", nullable = false)
+    private int policyTerm;
+    @Column(name = "premium_frequency", nullable = false)
+    private String premiumFrequency;
+    @Column(name = "policy_start_date", nullable = false)
     private LocalDate policyStartDate;
-    @Column(nullable = false)
+    @Column(name = "policy_maturity_date", nullable = false)
     private LocalDate policyMaturityDate;
-    @Column(nullable = false, precision = 14, scale = 2)
+    @Column(name = "premium_amount", nullable = false, precision = 15, scale = 2)
+    private BigDecimal premiumAmount;
+    @Column(name = "sum_insured", nullable = false, precision = 15, scale = 2)
+    private BigDecimal sumInsured;
+    @Column(name = "total_premium_payable", nullable = false, precision = 15, scale = 2)
     private BigDecimal totalPremiumPayable;
-    @Column(nullable = false)
+    @Column(name = "policy_status", nullable = false)
     private String policyStatus = "ACTIVE";
 
     protected CustomerPolicy() {
@@ -36,6 +47,10 @@ public class CustomerPolicy {
         this.policyStartDate = start;
         this.policyMaturityDate = maturity;
         this.totalPremiumPayable = total;
+        this.policyTerm = product.getPolicyTerm();
+        this.premiumFrequency = product.getPremiumFrequency();
+        this.premiumAmount = product.getPremiumAmount();
+        this.sumInsured = product.getSumInsured();
     }
 
     public Long getId() {
@@ -65,6 +80,11 @@ public class CustomerPolicy {
     public BigDecimal getTotalPremiumPayable() {
         return totalPremiumPayable;
     }
+
+    public int getPolicyTerm() { return policyTerm; }
+    public String getPremiumFrequency() { return premiumFrequency; }
+    public BigDecimal getPremiumAmount() { return premiumAmount; }
+    public BigDecimal getSumInsured() { return sumInsured; }
 
     public String getPolicyStatus() {
         return policyStatus;
