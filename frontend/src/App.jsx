@@ -38,14 +38,28 @@ function App() {
         });
     }, []);
 
+    function resetRecommendationSession() {
+        setRecommendations([]);
+        setRecommendForm({
+            insuranceGoalsAndPreferences: '',
+            preferredPolicyTerm: '',
+            insuranceType: ''
+        });
+        setRecommendDob('');
+    }
+
+    function handleLogin(data) {
+        resetRecommendationSession();
+        setCustomer(data);
+    }
+
     async function loadAll() {
         setLoading(true);
         setError('');
         try {
-            const [p, a, r, h] = await Promise.all([api.get('/dashboard'), api.get('/products/available'), api.get('/recommendations'), api.get('/payments')]);
+            const [p, a, h] = await Promise.all([api.get('/dashboard'), api.get('/products/available'), api.get('/payments')]);
             setPolicies(p.data);
             setProducts(a.data);
-            setRecommendations(r.data);
             setPayments(h.data);
         } catch (e) {
             setError(errorText(e));
@@ -62,6 +76,7 @@ function App() {
         try {
             await api.post('/auth/logout');
         } finally {
+            resetRecommendationSession();
             setCustomer(null);
             setPage('dashboard');
         }
@@ -144,7 +159,7 @@ function App() {
         icon: Sparkles
     }, {id: 'payments', label: 'Premiums & payments', icon: WalletCards}];
 
-    if (!customer) return <Login onLogin={setCustomer}/>;
+    if (!customer) return <Login onLogin={handleLogin}/>;
 
     let content;
     switch (page) {
